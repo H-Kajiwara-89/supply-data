@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サポート — SupplyChecker</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1c1c1e;
+    --muted: #6b6b70;
+    --rule: #e3e3e6;
+    --accent: #0b6bcb;
+    --note-bg: #fff8e6;
+    --note-rule: #e0b74a;
+    --card: #f6f6f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121214;
+      --fg: #ececee;
+      --muted: #9a9aa0;
+      --rule: #2e2e32;
+      --accent: #5aa9f0;
+      --note-bg: #2a2416;
+      --note-rule: #8a6d24;
+      --card: #1c1c20;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.85;
+    font-size: 16px;
+  }
+  main { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+  h1 { font-size: 1.6rem; line-height: 1.4; margin: 0 0 .4rem; }
+  h2 {
+    font-size: 1.1rem;
+    margin: 2.6rem 0 .8rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--rule);
+  }
+  h2:first-of-type { border-top: none; padding-top: 0; }
+  h3 { font-size: 1rem; margin: 1.8rem 0 .3rem; }
+  p, li { margin: .7rem 0; }
+  ul, ol { padding-left: 1.4rem; }
+  a { color: var(--accent); }
+  .meta { color: var(--muted); font-size: .9rem; margin: 0 0 2.5rem; }
+  .lead { font-size: 1.02rem; }
+  .note {
+    background: var(--note-bg);
+    border-left: 4px solid var(--note-rule);
+    padding: 1rem 1.1rem;
+    margin: 1.4rem 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .note p:first-child { margin-top: 0; }
+  .note p:last-child { margin-bottom: 0; }
+  .contact {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 1.2rem 1.3rem;
+    margin: 1.4rem 0;
+  }
+  .contact p:first-child { margin-top: 0; }
+  .contact p:last-child { margin-bottom: 0; }
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 2.2rem;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: .35rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  footer {
+    margin-top: 3.5rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: .88rem;
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SupplyChecker サポート</h1>
+<p class="meta">最終更新：2026年11月30日</p>
+
+<p class="lead">医療用医薬品の供給状況を、処方箋から素早く確認するためのアプリです。ご不明な点は、下記のよくある質問をご覧いただくか、お問い合わせください。</p>
+
+<div class="contact">
+<p><strong>お問い合わせ</strong></p>
+<p>メール：<a href="mailto:h.kajiwara89@gmail.com">h.kajiwara89@gmail.com</a></p>
+<p>返信までに数日いただく場合があります。不具合のご報告の際は、ご利用の iPhone の機種と iOS のバージョン、発生した操作手順を添えていただけると助かります。</p>
+</div>
+
+<h2>使い方</h2>
+
+<h3>医薬品を調べる3つの方法</h3>
+
+<ul>
+  <li><strong>処方箋の二次元コードを読み取る</strong> — 処方箋に印刷された二次元コードにカメラをかざします。最も速い方法です。</li>
+  <li><strong>文字を読み取る</strong> — 二次元コードがない処方箋や、コードに薬品の情報が含まれていない場合は、品名の部分にカメラをかざすと文字から認識します。</li>
+  <li><strong>名前で検索する</strong> — 品名や成分名を直接入力して調べられます。回数の制限はありません。</li>
+</ul>
+
+<h3>結果の見方</h3>
+
+<p>特定した医薬品の出荷状況に加えて、<strong>同じ成分・同じ規格の他社製品</strong>の状況もあわせて表示します。代わりに手配できる品目があるかどうかを、一画面で確認できます。</p>
+
+<h2>よくある質問</h2>
+
+<h3>データはいつ更新されますか</h3>
+<p>1日1回を目安に自動で更新されます。アプリ内の設定画面で、現在保持しているデータの時点を確認できます。更新は Wi-Fi やモバイル通信があるときにバックグラウンドで行われます。</p>
+
+<h3>電波がない場所でも使えますか</h3>
+<p>使えます。データは端末内に保存されるため、オフラインでも照会できます。通信が必要なのはデータの更新時だけです。</p>
+
+<h3>二次元コードを読み取れません</h3>
+<p>以下をお試しください。</p>
+<ol class="steps">
+  <li>処方箋全体が画面に収まるよう、少し離してかざす</li>
+  <li>影が入らないよう、明るい場所で試す</li>
+  <li>それでも読み取れない場合は、文字認識または名前での検索に切り替える</li>
+</ol>
+<p>処方箋によっては二次元コードが印刷されていない場合や、印刷されていても薬品の情報が含まれていない場合があります。その際は文字認識または手入力をご利用ください。</p>
+
+<h3>読み取った医薬品が違います</h3>
+<p>文字認識には読み取り誤りが生じることがあります。表示された品名が意図したものと一致しているか、必ずご確認ください。異なる場合は、名前での検索をご利用ください。</p>
+
+<h3>無料で使える範囲を教えてください</h3>
+<p>処方箋の読み取りは<strong>1日3回まで</strong>無料でご利用いただけます。回数は端末の日付が変わると自動的にリセットされます。<strong>名前での検索と結果の閲覧に回数制限はありません。</strong></p>
+
+<h3>SupplyChecker Pro とは何ですか</h3>
+<p>読み取り回数の制限がなくなる有料プランです。月額480円（税込）または年額4,800円（税込）で、初回は7日間の無料トライアルがつきます。</p>
+
+<h3>解約したいのですが</h3>
+<p>解約は iPhone の設定から行えます。アプリ側では手続きできません。</p>
+<ol class="steps">
+  <li>iPhone の「設定」を開く</li>
+  <li>いちばん上のご自身の名前（Apple Account）をタップ</li>
+  <li>「サブスクリプション」をタップ</li>
+  <li>SupplyChecker を選び、「サブスクリプションをキャンセル」をタップ</li>
+</ol>
+<p>次の更新日の24時間以上前に解約してください。解約後も、お支払い済みの期間が終わるまではご利用いただけます。</p>
+
+<h3>機種変更しました。購入を引き継げますか</h3>
+<p>同じ Apple Account でサインインしていれば引き継げます。アプリの設定画面にある「<strong>購入を復元</strong>」をタップしてください。</p>
+
+<h3>返金してほしいのですが</h3>
+<p>返金は Apple が取り扱っています。<a href="https://reportaproblem.apple.com/">reportaproblem.apple.com</a> からお手続きください。開発者側では返金を行えません。</p>
+
+<h3>処方箋の患者情報は送信されますか</h3>
+<p>送信されません。読み取りはすべて端末内で行われ、画像も読み取った内容も保存・送信されません。詳しくは<a href="./privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+
+<h2>データの出典</h2>
+
+<p>本アプリが表示する供給状況は、厚生労働省が公表する「医療用医薬品の供給状況」に関する公開データに基づいています。</p>
+
+<div class="note">
+<p><strong>表示される情報は、メーカーの出荷状況です。</strong></p>
+<p>卸売業者の在庫や割当の状況は含まれません。また、公表元のデータに誤りや更新の遅れが含まれる場合があります。</p>
+<p><strong>実際の発注・在庫確保の判断にあたっては、必ず医薬品卸売販売業者または製造販売業者に直接ご確認ください。</strong>本アプリは情報参照のためのツールであり、医療機器ではありません。</p>
+</div>
+
+<footer>
+  <p>SupplyChecker — <a href="./terms.html">利用規約</a> ・ <a href="./privacy.html">プライバシーポリシー</a></p>
+  <p>出典：厚生労働省「医療用医薬品の供給状況」</p>
+</footer>
+
+</main>
+</body>
+</html>
