@@ -157,6 +157,11 @@ class ProductTests(unittest.TestCase):
                 b.build_products(b.read_xlsx_rows(make_xlsx(SAMPLE)))
 
 
+def product(yj, name):
+    """build_code_map が参照する列（YJ と品名）だけを持つ品目。"""
+    return (yj, yj[:9], yj[:7], name)
+
+
 class CodeMapTests(unittest.TestCase):
     def test_build_code_map(self):
         csv_text = (
@@ -168,11 +173,43 @@ class CodeMapTests(unittest.TestCase):
         with zipfile.ZipFile(buf, "w") as z:
             z.writestr("y_ALL20260317.csv", csv_text)
         rows = b.read_ssk_master(buf.getvalue())
-        self.assertEqual(b.build_code_map(rows, {"2171022F1029"}), [("612170709", 2, "2171022F1029")])
+        self.assertEqual(b.build_code_map(rows, [product("2171022F1029", "ノルバスク錠２．５ｍｇ")]), [("612170709", 2, "2171022F1029")])
 
     def test_unreadable_master(self):
         with self.assertRaises(b.PipelineError):
-            b.build_code_map([["a", "b"]], set())
+            b.build_code_map([["a", "b"]], [])
+
+    def test_unified_listing_matches_by_exact_name(self):
+        products = [
+            product("2171022F2300", "アムロジピン錠５ｍｇ「サワイ」"),
+            product("1179037F2025", "レスリン錠５０"),
+        ]
+        rows = [
+            ["0", "Y", "622000001", "", "アムロジピン錠５ｍｇ「サワイ」", "2171022F2017"],
+            ["0", "Y", "652000001", "", "アムロジピン錠５ｍｇ「サワイ」（類）", "2171022F2017"],
+            ["0", "Y", "622000002", "", "レスリン錠５０\u3000５０ｍｇ（選）", "1179037F2017"],
+        ]
+        self.assertEqual(b.build_code_map(rows, products), [
+            ("622000001", 2, "2171022F2300"),
+            ("622000002", 2, "1179037F2025"),
+            ("652000001", 2, "2171022F2300"),
+        ])
+
+    def test_uncertain_names_are_not_mapped(self):
+        products = [
+            product("3311401A9101", "生理食塩液「フソー」"),
+            product("3311401A8000", "生理食塩液「フソー」"),
+            product("6311404N1024", "キャップバックス筋注シリンジ"),
+        ]
+        rows = [
+            # 同名が複数ある
+            ["0", "Y", "620000001", "", "生理食塩液「フソー」\u3000１Ｌ", "3311401A9017"],
+            # 名称は一致するが先頭9桁（成分・剤形・規格）が違う
+            ["0", "Y", "620000002", "", "キャップバックス筋注シリンジ", "6311404G1020"],
+            # 部分一致だけ
+            ["0", "Y", "620000003", "", "生理食塩液", "3311401A9017"],
+        ]
+        self.assertEqual(b.build_code_map(rows, products), [])
 
 
 @mock.patch.object(b, "MIN_ROWS", 1)

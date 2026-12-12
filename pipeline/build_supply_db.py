@@ -300,7 +300,7 @@ def build_products(rows: List[Dict[str, str]]) -> List[Tuple]:
     return products
 
 
-# ---------------------------------------------------------------- 支払基金 医薬品マスター → code_map
+# ---------------------------------------------------------------- 医薬品マスター → code_map
 
 YAKKA_CODE_RE = re.compile(r"^\d{4}[0-9A-Z]\d{2}[A-Z][0-9A-Z]\d{3}$")
 RECE_CODE_RE = re.compile(r"^6\d{8}$")
@@ -318,12 +318,35 @@ def read_ssk_master(data: bytes) -> List[List[str]]:
     return list(csv.reader(io.StringIO(text)))
 
 
-def build_code_map(master_rows: Iterable[List[str]], known_yj: set) -> List[Tuple[str, int, str]]:
+def master_name_keys(name: str) -> List[str]:
+    """マスターの品名から、供給状況 Excel の品名と突き合わせる候補を優先順に返す。
+
+    マスターの品名には「（選）」「（類）」や、全角空白に続く規格の付記があるため、外した形も候補にする。
+    """
+    keys = [name]
+    base = re.sub(r"（[選類]）$", "", name)
+    if base != name:
+        keys.append(base)
+    if "\u3000" in base:
+        keys.append(base.rsplit("\u3000", 1)[0])
+    return [normalize(k) for k in keys]
+
+
+def build_code_map(master_rows: Iterable[List[str]], products: Iterable[Tuple]) -> List[Tuple[str, int, str]]:
     """レセプト電算コード(9桁) → YJ の対応を作る。
 
     マスターの列位置に依存しないよう、各行から「6で始まる9桁」と「薬価基準コード形式の12桁」を探す。
-    薬価基準コードが供給状況 Excel の YJ に存在するものだけを採用する（統一名収載品などは対象外）。
+    1. 薬価基準コードが供給状況 Excel の YJ に存在すれば、それを採用する。
+    2. 統一名収載品などは薬価基準コードが YJ と異なるため、品名が1品目だけに一致し、
+       かつ成分・剤形・規格（先頭9桁）も同じ場合に限って採用する。
+    どちらにも当たらないものは対応表に入れない（アプリ側で名称照合にフォールバックする）。
     """
+    known_yj = set()
+    yj_by_name: Dict[str, List[str]] = {}
+    for p in products:
+        known_yj.add(p[0])
+        yj_by_name.setdefault(normalize(p[3]), []).append(p[0])
+
     out: Dict[str, str] = {}
     rows_with_codes = 0
     for row in master_rows:
@@ -335,6 +358,13 @@ def build_code_map(master_rows: Iterable[List[str]], known_yj: set) -> List[Tupl
         rows_with_codes += 1
         if yakka in known_yj:
             out[rece] = yakka
+            continue
+        for key in master_name_keys(fields[4]) if len(fields) > 4 else []:
+            hits = yj_by_name.get(key, [])
+            if hits:
+                if len(hits) == 1 and hits[0][:9] == yakka[:9]:
+                    out[rece] = hits[0]
+                break
     if rows_with_codes == 0:
         raise PipelineError("医薬品マスターからコードを読み取れませんでした（形式変更の可能性）")
     return [(code, 2, yj) for code, yj in sorted(out.items())]
@@ -417,7 +447,7 @@ def run(args: argparse.Namespace) -> Dict:
     products = build_products(read_xlsx_rows(xlsx_bytes))
     known_yj = {p[0] for p in products}
 
-    # 2. code_map（支払基金マスター → 前回DB → なし の順で試す）
+    # 2. code_map（医薬品マスター → 前回DB → なし の順で試す）
     code_map: List[Tuple] = []
     code_map_source = "none"
     warnings: List[str] = []
@@ -425,7 +455,7 @@ def run(args: argparse.Namespace) -> Dict:
     if master_src:
         try:
             raw = http_get(master_src) if master_src.startswith("http") else Path(master_src).read_bytes()
-            code_map = build_code_map(read_ssk_master(raw), known_yj)
+            code_map = build_code_map(read_ssk_master(raw), products)
             code_map_source = "ssk_master"
         except Exception as e:  # 取得失敗でも配信は止めない
             warnings.append(f"医薬品マスターを使えませんでした: {e}")
@@ -486,7 +516,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--xlsx", help="ローカルの供給状況 Excel（省略時は厚労省から取得）")
     p.add_argument("--source-url", help="--xlsx 使用時に meta に記録する元 URL")
     p.add_argument("--data-date", help="データ時点 YYYY-MM-DD（省略時はファイル名から推定）")
-    p.add_argument("--ssk-master", help="支払基金 医薬品マスター（zip/csv の URL またはパス）")
+    p.add_argument("--ssk-master", help="医薬品マスター（zip/csv の URL またはパス）")
     p.add_argument("--previous-db", help="前回配信の supply.sqlite（code_map の引き継ぎ用）")
     p.add_argument("--previous-manifest-url", help="配信中の manifest.json の URL（前回DBを自動取得）")
     args = p.parse_args(argv)

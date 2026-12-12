@@ -37,16 +37,11 @@ jobs:
       - name: Build supply.sqlite
         working-directory: pipeline
         env:
-          SSK_MASTER_URL: ${{ vars.SSK_MASTER_URL }}
+          # 厚労省「診療報酬情報提供サービス」の医薬品マスター（常に最新版を返す）
+          SSK_MASTER_URL: ${{ vars.SSK_MASTER_URL || 'https://shinryohoshu.mhlw.go.jp/shinryohoshu/downloadMenu/yFile' }}
           PAGES_URL: ${{ vars.PAGES_URL }}
         run: |
-          args=(--out ../site/v1)
-          master=$(ls data/y_*.zip data/y_*.csv 2>/dev/null | head -1 || true)
-          if [ -n "$SSK_MASTER_URL" ]; then
-            args+=(--ssk-master "$SSK_MASTER_URL")
-          elif [ -n "$master" ]; then
-            args+=(--ssk-master "$master")
-          fi
+          args=(--out ../site/v1 --ssk-master "$SSK_MASTER_URL")
           if [ -n "$PAGES_URL" ]; then
             args+=(--previous-manifest-url "${PAGES_URL%/}/v1/manifest.json")
           fi
